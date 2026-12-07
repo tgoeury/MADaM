@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.5"
+      - run: ruff check src tests lizards examples
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install external tools (MAFFT, BLAST+)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mafft ncbi-blast+
+      - name: Install MADaM
+        run: pip install ".[dev]"
+      - name: Run the tests
+        run: pytest --cov=madam --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: coverage
+          path: coverage.xml
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - name: Check the wheel installs and runs
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+          /tmp/venv/bin/madam --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: madam:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test on the synthetic example
+        working-directory: examples/synthetic
+        run: |
+          RUN="docker run --rm -u $(id -u):$(id -g) -v $PWD:/data madam:ci"
+          $RUN --version
+          $RUN -a load -c synthetic.ini -f reads.fasta -m samples.csv -r 1
+          $RUN -a classify -c synthetic.ini
+          test -s synthetic_res/synthetic_true-sequences-results.txt
+          ls synthetic_res/fasta | head

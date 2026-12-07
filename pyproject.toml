@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "madam"
+dynamic = ["version"]
+description = "MADaM (Multiplexed Amplicon Data Miner): unsupervised identification of the true sequences of each individual in pooled amplicon sequencing data"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-3.0-only"
+authors = [{ name = "Thomas Goeury" }]
+keywords = ["bioinformatics", "amplicon", "genotyping", "t-SNE", "DBSCAN", "HLA", "MHC"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy>=1.22",
+    "pandas>=1.4",
+    "scipy>=1.8",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.5",
+    "joblib>=1.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5"]
+
+[project.scripts]
+madam = "madam.cli:main"
+madam-benchmark = "madam.benchmark:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "madam.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+markers = ["slow: end-to-end tests running the whole pipeline"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["tests/legacy_reference.py"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pep8-naming, pydocstyle, pyupgrade, bugbear
+select = ["E", "W", "F", "I", "N", "D", "UP", "B"]
+ignore = [
+    "N803", "N806",   # X, W, R, S: matrix names of the mathematical notation
+    "D105", "D107",   # docstrings of magic methods / __init__ (documented in the class)
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]                 # test names are self-explanatory
+"lizards/*" = ["N999"]            # script names
+
+[tool.ruff.lint.isort]
+known-first-party = ["madam"]
