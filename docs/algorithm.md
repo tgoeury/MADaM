@@ -13,7 +13,6 @@ that implements it. How to install and run it is explained in
 - [7. Phasing and export (`phase`)](#7-phasing-and-export-phase)
 - [8. Determinism and reproducibility](#8-determinism-and-reproducibility)
 - [9. Code map](#9-code-map)
-- [10. Known particularities kept from the original implementation](#10-known-particularities-kept-from-the-original-implementation)
 
 ---
 
@@ -342,26 +341,3 @@ number for the per-run steps): `conf["conn"]` is the SQLite connection,
 `conf["logs"]` the logger. A custom loader only has to fill
 `samples` and `variants` (with `aligned_seq` and the filter flags) before
 calling `split_into_kmers` and the classification steps.
-
----
-
-## 10. Known particularities kept from the original implementation
-
-The refactoring did not change the algorithm. The following behaviours,
-which may be questionable, were kept on purpose and are documented by tests
-(`tests/test_features.py`, `tests/test_regression.py`); changing them would
-change the results:
-
-- **Residual normalisation:** the column sums are divided by the number of
-  columns and the row sums by the number of rows (one would expect the
-  reverse); for the standard deviations this is a constant factor per
-  position, but it changes the relative scale of the features.
-- **Special cases** of the residuals (no read or a single read left, see
-  section 4), which give arbitrary values (-1 residuals, NaN replaced by 0).
-- **DBSCAN noise** (label -1) is treated as a cluster in the votes.
-- **χ² with missing transitions:** if a mask has a null transition, the
-  statistic is NaN; NaN are not ordered and the label order of the mask file
-  then decides.
-- **Megablast** (default `blastn` task): divergent alleles may have no hit
-  (see the user manual, section 8).
-- **First match wins** in the assignment of the reads to the samples.
