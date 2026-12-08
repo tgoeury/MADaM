@@ -15,3 +15,4 @@ databases/
 *.db
 *.logs
 *_res/
+KNOWLEDGE_BASE.md
