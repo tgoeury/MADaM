@@ -12,7 +12,6 @@ databases
 *.logs
 *_res
 MWE
-lizards
 conf
 docs
 tests

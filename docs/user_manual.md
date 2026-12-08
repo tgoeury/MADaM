@@ -310,22 +310,14 @@ cut -f2,13 synthetic_res/synthetic_true-sequences-results.txt
 bash MWE/DQB1/DQB1_pipeline.sh -j 4
 ```
 
-### 6.3 Long reads: lizards' mitochondrial genomes
+### 6.3 Data that do not fit the `load` step (e.g. already aligned long reads)
 
-`lizards/`: long reads already aligned, one FASTA file per individual, so the
-loading step is replaced by a custom loader (`lizards/modules/custom.py`) that
-writes the reads directly as aligned variants; they are then cut into kmers of
-100, 300 or 1000 bp (one configuration per size in `lizards/conf/`).
-
-```bash
-cd lizards
-python3 madam_lizards.py -c conf/lizards_frag2_kmer300.ini -r reads/frag2 -j 4 -v
-```
-
-This is also the template to follow for data that do not fit the `load`
-step: write the variants (with `aligned_seq` and the three filter flags set to
-1) into the database, then call `madam.kmers.split_into_kmers` and the
-classification functions (see `lizards/madam_lizards.py`).
+Write a small loader that inserts the samples into `samples` and the
+dereplicated reads into `variants` (with `aligned_seq`, `n_obs` and the three
+filter flags set to 1), then call `madam.kmers.split_into_kmers` (with
+`fragment_size` set in the configuration to cut the reads into kmers) and the
+classification functions (`features.extract_features`, `tsne.embed`,
+`clustering.cluster`, `phase.phase_and_export`).
 
 ---
 

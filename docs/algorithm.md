@@ -339,7 +339,7 @@ into haplotypes.
 
 All the pipeline functions take the configuration dict `conf` (and the run
 number for the per-run steps): `conf["conn"]` is the SQLite connection,
-`conf["logs"]` the logger. A custom loader (see `lizards/`) only has to fill
+`conf["logs"]` the logger. A custom loader only has to fill
 `samples` and `variants` (with `aligned_seq` and the filter flags) before
 calling `split_into_kmers` and the classification steps.
 
