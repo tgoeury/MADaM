@@ -19,7 +19,6 @@ an analysis, and read the results. The algorithm itself is described in
 - [7. Performance](#7-performance)
 - [8. Troubleshooting and caveats](#8-troubleshooting-and-caveats)
 - [9. Benchmark on simulated data](#9-benchmark-on-simulated-data)
-- [10. Changes from the previous version](#10-changes-from-the-previous-version)
 
 ---
 
@@ -96,7 +95,7 @@ to recognise the reads of each sample. Example (`;` separated, the default):
 
 ```
 sample_name;tag_f;primer_f;tag_r;primer_r;gene;species;population;ploidy
-F1;CGTCGCT;AGGATCCCCGCAGAGGATTTCGTGTACCA;CGTGCTA;TCCTGCAGGACGCTCACCTCTCCGCTGCA;HLA-DQB;Homo sapiens;Berberes;2
+F1;CGTCGCT;AGGATCCCCGCAGAGGATTTCGTGTACCA;CGTGCTA;TCCTGCAGGACGCTCACCTCTCCGCTGCA;HLA-DQB;Homo sapiens;Amazigh;2
 ```
 
 - Tags and primers are written 5'→3' as ordered; IUPAC ambiguity codes
@@ -178,10 +177,10 @@ min_extra_support = 0.2
 | | `mask_sequences` | empty | Mask file of the Markov filter; empty or -1: filter disabled. |
 | Features | `max_var` | *required* | Number of most frequent kmers described (and classified) per sample and position. Higher: more candidates, slower. |
 | t-SNE | `perplexities` | *required* | Comma-separated perplexities; one embedding is kept per value. A perplexity must be lower than the number of kmers (otherwise it is skipped). |
-| | `nb_reps` | *required* | Number of t-SNE runs per perplexity; the one with the lowest Kullback-Leibler divergence is kept. |
+| | `nb_reps` | *required* | Number of t-SNE runs per perplexity; the one with the lowest Kullback-Leibler divergence is kept (one per unique perplexity value). |
 | | `seed` | random | Seed of the t-SNE, for reproducible runs. When absent, a random seed is drawn and written in the logs. Overridden by `--seed`. |
 | Clustering | `threshold` | *required* | Minimal mean frequency of a DBSCAN cluster for its kmers to be voted "true sequence". |
-| | `epsilons` | *required* | `min,max,step` of the DBSCAN neighbourhood radius (in t-SNE units). |
+| | `epsilons` | *required* | `min,max,step` of the DBSCAN neighbourhood radius. |
 | Phase | `ploidy` | -1 | Default maximal number of true sequences per sample, when the metadata have no `ploidy` column; -1: deduced from the data. |
 | | `min_extra_support` | 0.2 | Only for ploidy > 2: minimal share of the linking reads needed to create an extra haplotype. |
 
@@ -332,7 +331,7 @@ classification functions (`features.extract_features`, `tsne.embed`,
 - The DBSCAN step runs once per epsilon and per perplexity: a coarser
   `epsilons` step is faster.
 - On the DQB1 MWE run 1 (326 k reads, 418 samples) the whole analysis takes a
-  few minutes (see the measurements in `KNOWLEDGE_BASE.md`).
+  few minutes.
 
 ---
 
@@ -389,26 +388,3 @@ cat stress_test_test1_res/stress_test_test1_results.txt
 See `madam-benchmark --help` for the parameters. The simulation uses its own
 fixed MADaM parameters (frequency threshold 0.01, perplexities 30/40/50,
 `max_var` 10).
-
----
-
-## 10. Changes from the previous version
-
-For users of the previous scripts (`python3 madam.py ...`):
-
-- The command is now `madam` (or `python -m madam`); the options are the same.
-  The `evaluate` and `export` actions no longer exist: the export is done by
-  `phase` (and `classify`). New actions/options: `extract`, `phase`, `-j`,
-  `--seed`, `--version`.
-- Configuration: `fragment_size` is now optional (default -1, so the MWE
-  configurations work as they are); new optional options `n_jobs` and
-  `[t-SNE] seed`; `mask_sequences = -1` disables the Markov filter.
-- Several runs can be loaded in the same database (it failed before), and
-  re-loading a run replaces it instead of duplicating its variants.
-- Results are identical to the previous version for the deterministic steps,
-  except for the ordering of kmers of equal counts, which was random before
-  (it depended on Python's hash seed) and is now deterministic. See
-  `KNOWLEDGE_BASE.md` for the details.
-- The summary table's `id_run` column now holds the run number.
-- Existing databases are compatible: the new indexes are added at the first
-  connection.
