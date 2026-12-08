@@ -392,7 +392,7 @@ def phase_sample(conf, sample_kmers, id_sample, ploidies):
     }
     rows = [(id_sample, project, "n_TS", str(len(sequences)))]
     rows += [(id_sample, project, key, str(phase_stats[key])) for key in PHASE_KEYS]
-    for n, (seq, score, rel_score) in enumerate(zip(sequences, scores, rel_scores), start=1):
+    for n, (seq, score, rel_score) in enumerate(zip(sequences, scores, rel_scores, strict=True), start=1):
         rows += [(id_sample, project, f"seq_TS_{n}", str(seq)),
                  (id_sample, project, f"score_TS_{n}", str(round(score, 4))),
                  (id_sample, project, f"rel_score_TS_{n}", str(round(rel_score, 4)))]

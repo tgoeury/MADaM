@@ -45,7 +45,7 @@ def test_load_then_classify(workdir):
     header = summary[0].split("\t")
     found = {}
     for line in summary[1:]:
-        row = dict(zip(header, line.split("\t")))
+        row = dict(zip(header, line.split("\t"), strict=True))
         found.setdefault(row["sample_name"], set()).add(row["sequence"].upper())
     assert sum(found.get(name) == alleles for name, alleles in truth.items()) >= 0.8 * len(truth)
     assert "seed : 3" in (workdir / "TEST.logs").read_text()

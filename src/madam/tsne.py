@@ -46,10 +46,10 @@ def best_embeddings(X, perplexities, n_rep, seed, n_jobs=1):
     tasks = [perp for perp in perplexities for _ in range(n_rep)]
     random_states = np.random.RandomState(seed).randint(2**31 - 1, size=len(tasks))
     fits = Parallel(n_jobs=max(1, n_jobs))(
-        delayed(_fit_one)(X, perp, int(state)) for perp, state in zip(tasks, random_states))
+        delayed(_fit_one)(X, perp, int(state)) for perp, state in zip(tasks, random_states, strict=True))
 
     best, min_kl = {}, {}
-    for perp, (embedding, kl, params) in zip(tasks, fits):
+    for perp, (embedding, kl, params) in zip(tasks, fits, strict=True):
         if kl < min_kl.get(perp, 1e5):
             min_kl[perp] = kl
             best[perp] = (embedding, params)
@@ -104,7 +104,7 @@ def embed(conf):
                          ((tsne_id, project, key, str(value)) for key, value in params.items()))
         conn.executemany("INSERT INTO tSNE_results VALUES (?, ?, ?, ?, ?)",
                          ((tsne_id, project, int(i), float(x), float(y))
-                          for i, (x, y) in zip(id_kmers, embedding)))
+                          for i, (x, y) in zip(id_kmers, embedding, strict=True)))
         conn.commit()
         plot_tsne(embedding, freq, os.path.join(conf["folder"], f"{project}_tSNE_perp-{perp}"))
 

@@ -65,7 +65,7 @@ def test_phase_and_export(conf, workdir):
     assert fas.count(">") == 2 and "AACC" in fas
     summary = (workdir / "TEST_res" / "TEST_true-sequences-results.txt").read_text().splitlines()
     assert summary[0].split("\t") == list(phase.SUMMARY_COLUMNS) and len(summary) == 3
-    first = dict(zip(phase.SUMMARY_COLUMNS, summary[1].split("\t")))
+    first = dict(zip(phase.SUMMARY_COLUMNS, summary[1].split("\t"), strict=True))
     assert first["sample_name"] == "S1" and first["id_run"] == "1" and first["sequence"] == "AACC"
 
 

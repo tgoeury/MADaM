@@ -121,7 +121,7 @@ def position_features(kmers, max_var):
         ts_strings.add(seqs[idx])
         is_ts = np.array([s in ts_strings for s in seqs], dtype=bool)
         stats = residual_features(explained, weights, is_ts)
-        deltas = (0, 0, 0, 0) if prev is None else tuple(p - s for p, s in zip(prev, stats))
+        deltas = (0, 0, 0, 0) if prev is None else tuple(p - s for p, s in zip(prev, stats, strict=True))
         rows.append([kmers[idx][1], kmers[idx][2] / n_reads,
                      stats[0], stats[1], deltas[0], deltas[1],
                      stats[2], stats[3], deltas[2], deltas[3]])

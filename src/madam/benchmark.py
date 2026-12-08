@@ -256,7 +256,7 @@ def export_results(args, conf, scores):
         ff.write(f"\ngen_ref\t{args.sim_name}")
         for it in vars(args).items():
             ff.write("\n" + "\t".join([str(i) for i in it]))
-        for key, value in zip(("score", "recall", "genotype_accuracy"), scores):
+        for key, value in zip(("score", "recall", "genotype_accuracy"), scores, strict=True):
             ff.write(f"\n{key}\t{value}")
 
 

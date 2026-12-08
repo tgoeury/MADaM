@@ -25,7 +25,7 @@ an analysis, and read the results. The algorithm itself is described in
 
 ## 1. Installation
 
-MADaM needs Python ≥ 3.9 and two external programs on the `PATH`:
+MADaM needs Python ≥ 3.10 and two external programs on the `PATH`:
 
 | Program | Used for | Debian/Ubuntu | conda (bioconda) |
 |---|---|---|---|

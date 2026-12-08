@@ -11,7 +11,7 @@ See [the user manual](docs/user_manual.md) and the
 ## Quick start
 
 ```bash
-pip install .                    # requires Python >= 3.9, plus mafft and BLAST+ on the PATH
+pip install .                    # requires Python >= 3.10, plus mafft and BLAST+ on the PATH
 cd examples/synthetic
 madam -a load -c synthetic.ini -f reads.fasta -m samples.csv -r 1 -v
 madam -a classify -c synthetic.ini -v

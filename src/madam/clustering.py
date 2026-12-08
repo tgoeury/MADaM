@@ -153,7 +153,7 @@ def threshold_scores(conf, tsne_ids, scores, id_kmers):
 
     conf["conn"].executemany(
         "UPDATE assign_stats SET proba=?, pred=? WHERE id_kmer=?",
-        ((float(s), int(s > threshold), int(i)) for s, i in zip(scores, id_kmers)))
+        ((float(s), int(s > threshold), int(i)) for s, i in zip(scores, id_kmers, strict=True)))
     conf["conn"].commit()
 
     for tsne_id in tsne_ids:
