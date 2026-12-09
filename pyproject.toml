@@ -9,6 +9,7 @@ description = "MADaM (Multiplexed Amplicon Data Miner): unsupervised identificat
 readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-only"
+license-files = ["LICENSE"]
 authors = [{ name = "Thomas Goeury" }]
 keywords = ["bioinformatics", "amplicon", "genotyping", "t-SNE", "DBSCAN", "HLA", "MHC"]
 classifiers = [

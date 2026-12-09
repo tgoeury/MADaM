@@ -29,4 +29,4 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/data" madam -a classify -c synt
 
 ## License
 
-GPL-3.0, distributed as is and without any warranty.
+GPL-3.0, distributed as is and without any warranty. See [LICENSE](LICENSE) for the full text.
